@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>takashi時計</title>
+<style>
+body { margin:0; text-align:center; background:#111; color:#fff; font-family:Arial,sans-serif; transition: background 0.3s;}
+#time { font-size:2rem; margin:6px 0; transition: all 0.3s;}
+.clock { width:220px; height:220px; border:5px solid #fff; border-radius:50%; margin:20px auto; position:relative; box-sizing:border-box; background:radial-gradient(circle at 50% 40%, rgba(255,255,255,0.02), transparent 40%); transition: all 0.3s;}
+.hand { position:absolute; left:50%; top:50%; transform-origin:0% 50%; border-radius:2px;}
+#hour { width:70px; height:4px; background:#fff; margin-left:0;}
+#minute { width:90px; height:3px; background:#fff; margin-left:0;}
+#second { width:100px; height:2px; background:#f00; margin-left:0;}
+.center-dot { width:10px;height:10px;background:#fff;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%; z-index:10;}
+.menu-btn { position:fixed; top:10px; left:10px; width:40px; height:30px; cursor:pointer; z-index:100;}
+.menu-btn div { width:100%; height:5px; background:#fff; margin:4px 0; transition:0.3s;}
+.menu { position:fixed; top:50px; left:-250px; width:220px; background:#222; padding:10px; border-radius:5px; display:flex; flex-direction:column; z-index:90; transition:left 0.3s ease;}
+.menu.show { left:10px;}
+.menu button, .menu label, .menu select, .menu input[type=color], .menu input[type=text] { margin:4px 0; padding:6px; font-size:0.9rem; cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div class="menu-btn" id="menu-toggle"><div></div><div></div><div></div></div>
+
+<div class="menu" id="menu">
+  <button id="toggle-seconds">秒 ON/OFF</button>
+  <button id="toggle-hour">12/24時間切替</button>
+  <button id="toggle-am-pm">AM/PM 表示切替</button>
+  <button id="fullscreen-btn">全画面表示</button>
+  <button id="fix-top-left">左上固定表示</button>
+  <label>デジタル文字: <input type="text" id="custom-text" placeholder="文字を入力"></label>
+  <label>時針色: <input type="color" id="hour-color" value="#ffffff"></label>
+  <label>分針色: <input type="color" id="minute-color" value="#ffffff"></label>
+  <label>秒針色: <input type="color" id="second-color" value="#ff0000"></label>
+  <label>背景色: <input type="color" id="bg-color" value="#111111"></label>
+  <label>フォント:
+    <select id="font-select">
+      <option value="Arial, sans-serif">Arial</option>
+      <option value="'Courier New', monospace">Courier New</option>
+      <option value="Georgia, serif">Georgia</option>
+      <option value="Tahoma, sans-serif">Tahoma</option>
+      <option value="Verdana, sans-serif">Verdana</option>
+      <option value="Impact, sans-serif">Impact</option>
+      <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+      <option value="'Lucida Console', monospace">Lucida Console</option>
+      <option value="Palatino, serif">Palatino</option>
+      <option value="'Times New Roman', serif">Times New Roman</option>
+    </select>
+  </label>
+</div>
+
+<h1>Takashi Clock</h1>
+<div id="time"></div>
+
+<div class="clock" id="clock">
+  <div class="hand" id="hour"></div>
+  <div class="hand" id="minute"></div>
+  <div class="hand" id="second"></div>
+  <div class="center-dot"></div>
+</div>
+
+<script>
+(function(){
+  const elTime = document.getElementById('time');
+  const elHour = document.getElementById('hour');
+  const elMinute = document.getElementById('minute');
+  const elSecond = document.getElementById('second');
+  const centerDot = document.querySelector('.center-dot');
+  const clockEl = document.getElementById('clock');
+  const customTextInput = document.getElementById('custom-text');
+
+  let showSeconds = true;
+  let is24Hour = true;
+  let showAmPm = false;
+  let fixedTopLeft = false;
+  let customText = '';
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function updateClock(){
+    const now = new Date();
+    let h = now.getHours();
+    let m = now.getMinutes();
+    let s = now.getSeconds();
+    let ampm = '';
+
+    let displayHour = h;
+    if(!is24Hour){
+      displayHour = h % 12;
+      if(displayHour === 0) displayHour = 12;
+      if(showAmPm) ampm = h < 12 ? ' AM' : ' PM';
+    }
+
+    let display = `${pad(displayHour)}:${pad(m)}`;
+    if(showSeconds) display += `:${pad(s)}`;
+    display += ampm;
+    if(customText) display += ` ${customText}`;
+    elTime.textContent = display;
+
+    const hourDeg = (h % 12)*30 + (m/60)*30 - 90;
+    const minDeg  = m*6 + (s/60)*6 - 90;
+    const secDeg  = s*6 - 90;
+
+    elHour.style.transform = `rotate(${hourDeg}deg)`;
+    elMinute.style.transform = `rotate(${minDeg}deg)`;
+    elSecond.style.transform = `rotate(${secDeg}deg)`;
+    elSecond.style.display = showSeconds ? 'block' : 'none';
+  }
+
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  const menuToggle = document.getElementById('menu-toggle');
+  const menu = document.getElementById('menu');
+  menuToggle.addEventListener('click', ()=>{ menu.classList.toggle('show'); });
+
+  // ボタン
+  document.getElementById('toggle-seconds').addEventListener('click', ()=>{ showSeconds=!showSeconds; updateClock(); });
+  document.getElementById('toggle-hour').addEventListener('click', ()=>{
+    is24Hour=!is24Hour;
+    updateClock();
+  });
+  document.getElementById('toggle-am-pm').addEventListener('click', ()=>{
+    showAmPm=!showAmPm;
+    if(is24Hour) showAmPm=false; // 24時間表示では無効
+    updateClock();
+  });
+
+  // カラーピッカー
+  document.getElementById('hour-color').addEventListener('input', e=>{ elHour.style.background=e.target.value; centerDot.style.background=e.target.value; });
+  document.getElementById('minute-color').addEventListener('input', e=>elMinute.style.background=e.target.value);
+  document.getElementById('second-color').addEventListener('input', e=>elSecond.style.background=e.target.value);
+  document.getElementById('bg-color').addEventListener('input', e=>document.body.style.background=e.target.value);
+  document.getElementById('font-select').addEventListener('change', e=>elTime.style.fontFamily=e.target.value);
+
+  // 自由文字
+  customTextInput.addEventListener('input', e=>{ customText=e.target.value; updateClock(); });
+
+  // 全画面
+  document.getElementById('fullscreen-btn').addEventListener('click', ()=>{ 
+    if(!document.fullscreenElement){ document.documentElement.requestFullscreen(); } 
+    else { document.exitFullscreen(); }
+  });
+
+  // 左上固定
+  document.getElementById('fix-top-left').addEventListener('click', ()=>{
+    fixedTopLeft=!fixedTopLeft;
+    if(fixedTopLeft){
+      clockEl.style.position='fixed'; clockEl.style.top='10px'; clockEl.style.left='10px';
+      elTime.style.position='fixed'; elTime.style.top='240px'; elTime.style.left='10px'; elTime.style.textAlign='left';
+    } else {
+      clockEl.style.position='relative';
+      elTime.style.position='relative'; elTime.style.top='0'; elTime.style.left='0'; elTime.style.textAlign='center';
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>

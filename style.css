@@ -1,0 +1,51 @@
+body {
+    font-size: 15pt;
+}
+.clock {
+  width: 220px;
+  height: 220px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  margin: 28px auto;
+  position: relative;
+  background: radial-gradient(circle at 50% 40%, rgba(255,255,255,0.02), transparent 40%);
+}
+
+/* 針の基本設定 */
+.hand {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: 50% 100%;  /* ←ここ重要！中心が下端になる */
+  background: #fff;
+  transform: rotate(0deg);
+}
+
+/* 各針の長さと太さ */
+#hour {
+  width: 6px;
+  height: 60px;
+  background: #fff;
+}
+#minute {
+  width: 4px;
+  height: 80px;
+  background: #fff;
+}
+#second {
+  width: 2px;
+  height: 90px;
+  background: crimson;
+}
+
+/* 中心の丸 */
+.center-dot {
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
